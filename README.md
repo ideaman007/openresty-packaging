@@ -131,7 +131,7 @@ sudo yum install redhat-rpm-config
 Ubuntu/Debian
 --------------
 
-For Ubuntu 14.04+ and Debian 7.x+ (last verified on Ubuntu 26.04 "resolute"):
+For Ubuntu 14.04+ and Debian 7.x+ (last verified on Ubuntu 26.04 "resolute" and Debian 13 "trixie"):
 
 On Ubuntu 16.04 or older or Debian 8.x or older, also install `dh-systemd`; it was later merged into `debhelper`.
 
@@ -151,6 +151,26 @@ make test-nginx-build
 ```
 
 These commands install the build tools through the package list above. `make <pkg>-build` runs `debuild`, which checks but does not install the per-package `Build-Depends`; to install them automatically, use `mk-build-deps -i deb/<pkg>/debian/control` or `apt-get build-dep ./deb/<pkg>`.
+
+The current `openresty` package is built against `openresty-zlib`, `openresty-pcre2` and `openresty-openssl3`
+(the debug and valgrind variants use `openresty-openssl3-debug`). Each `*-build` target installs its
+`openresty-*-dev` build dependencies with `apt-get` and deletes the `*.deb` files left in `deb/` by the
+previous target. On a release that has no OpenResty apt repository yet (for example Debian 13 "trixie"),
+install each set of freshly built packages before building the next one:
+
+```bash
+cd /path/to/openresty-packaging/deb/
+make zlib-build OPTS="-us -uc"
+sudo apt-get install ./openresty-zlib_*.deb ./openresty-zlib-dev_*.deb
+make openresty-pcre2-build OPTS="-us -uc"
+sudo apt-get install ./openresty-pcre2_*.deb ./openresty-pcre2-dev_*.deb
+make openresty-openssl3-build OPTS="-us -uc"
+sudo apt-get install ./openresty-openssl3_*.deb ./openresty-openssl3-dev_*.deb
+make openresty-build OPTS="-us -uc"
+```
+
+`OPTS="-us -uc"` skips signing the source package and `.changes` file, which otherwise needs the OpenResty
+maintainers' GnuPG key. This sequence was verified on Debian 13 "trixie" (gcc 14, debhelper 13).
 
 Or to build everything from scratch, just run
 
