@@ -161,11 +161,11 @@ install each set of freshly built packages before building the next one:
 ```bash
 cd /path/to/openresty-packaging/deb/
 make zlib-build OPTS="-us -uc"
-sudo apt-get install ./openresty-zlib_*.deb ./openresty-zlib-dev_*.deb
+sudo dpkg -i openresty-zlib_*.deb openresty-zlib-dev_*.deb
 make openresty-pcre2-build OPTS="-us -uc"
-sudo apt-get install ./openresty-pcre2_*.deb ./openresty-pcre2-dev_*.deb
+sudo dpkg -i openresty-pcre2_*.deb openresty-pcre2-dev_*.deb
 make openresty-openssl3-build OPTS="-us -uc"
-sudo apt-get install ./openresty-openssl3_*.deb ./openresty-openssl3-dev_*.deb
+sudo dpkg -i openresty-openssl3_*.deb openresty-openssl3-dev_*.deb
 make openresty-build OPTS="-us -uc"
 ```
 
